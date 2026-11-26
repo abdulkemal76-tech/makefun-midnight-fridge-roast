@@ -1,33 +1,38 @@
 #!/usr/bin/env python3
-"""Midnight Fridge Roast.
+"""Midnight Fridge Roast — a smart fridge with a curfew.
 
-Writes a single roast line (at most 200 characters) to /output/entry.txt.
-Standard library only.
+The fridge locks at midnight and the leftover fried chicken is the hostage.
+This program writes the one-line roast to /output/entry.txt for the judge,
+keeping it a single line inside the competition's 200-character gate.
+
+Standard library only; no third-party imports.
 """
 
-import os
+from pathlib import Path
 
-LINE = (
+ROAST = (
     "At 2 AM my fridge won't open, "
     "as if the leftover fried chicken filed a restraining order against me."
 )
 
-OUTPUT_PATH = "/output/entry.txt"
+OUTPUT_PATH = Path("/output/entry.txt")
 MAX_CHARS = 200
 
 
-def main() -> None:
-    if not LINE or not LINE.strip():
+def check_line(line: str) -> None:
+    """Reject anything that is not a single roast line inside the limit."""
+    if not line.strip():
         raise ValueError("roast line must not be empty")
-    if len(LINE) > MAX_CHARS:
-        raise ValueError(
-            f"roast line is {len(LINE)} characters, over the {MAX_CHARS} limit"
-        )
-    if "\n" in LINE or "\r" in LINE:
+    if len(line) > MAX_CHARS:
+        raise ValueError(f"roast line is {len(line)} chars, over {MAX_CHARS}")
+    if "\n" in line or "\r" in line:
         raise ValueError("roast line must be a single line")
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(LINE)
+
+
+def main() -> None:
+    check_line(ROAST)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(ROAST, encoding="utf-8")
 
 
 if __name__ == "__main__":
